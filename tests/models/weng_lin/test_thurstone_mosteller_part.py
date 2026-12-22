@@ -663,3 +663,20 @@ def test_weight_bounds_none_disables_normalization() -> None:
     mu_changes = [r.mu - 25.0 for r in result[0]]
     assert mu_changes[0] == pytest.approx(mu_changes[1])
     assert mu_changes[1] == pytest.approx(mu_changes[2])
+
+
+@pytest.mark.parametrize("ranks", [[1, 1], [1, 2, 3]])
+def test_weights_when_omega_is_zero(ranks: list[float]) -> None:
+    """
+    Tests that a higher weight decreases sigma more when omega is zero.
+
+    Omega is zero for a draw between equal teams, and for the middle team of
+    three equal teams, because its win and its loss cancel.
+    """
+    model = ThurstoneMostellerPart()
+    teams = [[model.rating(), model.rating()] for _ in ranks]
+    low, high = model.rate(teams=teams, ranks=ranks, weights=[[1, 2] for _ in ranks])[1]
+
+    assert low.mu == pytest.approx(25.0)
+    assert high.mu == pytest.approx(25.0)
+    assert high.sigma < low.sigma

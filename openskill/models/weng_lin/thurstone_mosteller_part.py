@@ -856,7 +856,7 @@ class ThurstoneMostellerPart:
                 new_mu = player.mu
                 new_sigma = player.sigma
 
-                if omega > 0:
+                if omega >= 0:
                     new_mu += (new_sigma**2 / team_i.sigma_squared) * omega * w_val
                     new_sigma *= math.sqrt(
                         max(
